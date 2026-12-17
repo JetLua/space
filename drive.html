@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#102c35" />
+    <title>一路向北 · 公路节奏</title>
+  </head>
+  <body data-mode="loading">
+    <main class="sleeve">
+      <header class="mast">
+        <span class="mast-title"><span class="sound-mark" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>公路节奏</span>
+        <a class="back" href="./index.html">返回播放器</a>
+      </header>
+      <div class="record">
+        <section class="portrait" aria-label="双车道弹珠舞台">
+          <div id="drive-stage">
+            <video id="drive-road" muted playsinline preload="none" poster="./media/northbound-road.jpg"></video>
+            <div id="drive-canvas" aria-hidden="true"></div>
+            <span id="drive-feedback" aria-hidden="true"></span>
+          </div>
+        </section>
+        <section class="console" aria-labelledby="song-title">
+          <div class="title-block">
+            <h1 id="song-title">一路向北</h1>
+            <p class="track-credit">周杰伦<span aria-hidden="true"> / </span>玻璃琴音色</p>
+          </div>
+          <div class="run">
+            <div class="transport"><button id="drive-start" type="button" disabled>正在准备</button><button id="drive-restart" type="button" disabled>重新开始</button></div>
+            <p id="drive-status" role="status">正在准备舞台…</p>
+          </div>
+          <div class="meter">
+            <dl class="stats"><div class="score-cell"><dt>得分</dt><dd id="drive-score">000000</dd></div><div><dt>连击</dt><dd id="drive-combo">0</dd></div><div><dt>最高连击</dt><dd id="drive-best">0</dd></div></dl>
+            <div class="timeline"><progress id="drive-progress" max="60" value="0" aria-label="演奏进度"></progress><span id="drive-time">0:00 / 1:00</span></div>
+          </div>
+          <div class="keys">
+            <p class="howto">音板抵达亮线时，敲击同色车道。</p>
+            <div class="pad-row"><button id="drive-left" class="pad left" type="button" disabled><b>左轨</b><kbd>A / ←</kbd></button><button id="drive-right" class="pad right" type="button" disabled><b>右轨</b><kbd>D / →</kbd></button></div>
+          </div>
+        </section>
+      </div>
+    </main>
+    <script type="module" src="/src/drive.ts"></script>
+  </body>
+</html>

@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="dark" />
+    <title>黄昏 · 弹珠音板</title>
+  </head>
+  <body data-mode="idle">
+    <main>
+      <div id="stage"></div>
+
+      <header id="picker" class="song-picker">
+        <label for="song-select" class="song-label">曲目</label>
+        <select id="song-select" name="song" class="song-select">
+          <option value="huanghun" selected>黄昏</option>
+          <option value="yiluxiangbei">一路向北</option>
+        </select>
+      </header>
+
+      <section id="intro" class="intro" aria-labelledby="title">
+        <h1 id="title">黄昏</h1>
+        <p id="meta" class="meta">小刚 演唱 · 周传雄 词曲 · 1=♭B 4/4</p>
+        <button id="start" type="button" class="primary">开始播放</button>
+        <p class="hint">空格键 暂停 / 继续 · R 重新开始</p>
+        <nav class="more-scenes" aria-label="其他场景">
+          <a class="drive-link" href="./drive.html">公路节奏</a>
+          <a class="drive-link" href="./villa.html">庭隙 · 别墅漫游</a>
+        </nav>
+      </section>
+
+      <footer id="controls" class="controls" hidden>
+        <button id="toggle" type="button" class="icon-button" aria-label="暂停" data-state="pause">
+          <svg class="icon-pause" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z" /></svg>
+          <svg class="icon-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l10.5-6.5z" /></svg>
+        </button>
+        <div class="track">
+          <p id="now" class="now" aria-live="polite"></p>
+          <progress id="progress" max="1" value="0" aria-label="播放进度"></progress>
+        </div>
+        <button id="restart" type="button" class="icon-button" aria-label="重新开始">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5a7 7 0 1 1-6.6 4.7l1.9.6A5 5 0 1 0 12 7v3L7.5 6 12 2z" /></svg>
+        </button>
+      </footer>
+    </main>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

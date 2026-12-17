@@ -1,0 +1,25 @@
+{
+  "name": "huanghun-marble",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite --host 0.0.0.0",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview",
+    "typecheck": "tsc --noEmit",
+    "deploy": "bun run build && cf deploy ./dist",
+    "build:space": "bun run typecheck && bun scripts/villa/build-site.mjs",
+    "deploy:space": "bun run build:space && cd deploy/space && cf deploy ./dist"
+  },
+  "dependencies": {
+    "@pixi/3d": "0.1.0",
+    "pixi.js": "8.23.0",
+    "three": "^0.187.0"
+  },
+  "devDependencies": {
+    "@types/three": "^0.187.0",
+    "typescript": "^7.0.2",
+    "vite": "^8.3.8"
+  }
+}

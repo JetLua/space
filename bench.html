@@ -1,0 +1,173 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>bench</title>
+    <style>
+      html,
+      body {
+        margin: 0;
+        height: 100%;
+        overflow: hidden;
+      }
+      #stage {
+        position: fixed;
+        inset: 0;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="stage"></div>
+    <script type="module">
+      import { HalfFloatType, Vector2, WebGLRenderTarget } from 'three'
+      import { BallPath } from '/src/path.ts'
+      import { createSong } from '/src/score.ts'
+      import { Stage } from '/src/stage.ts'
+
+      const song = createSong()
+      const path = new BallPath(song)
+      const stage = new Stage(document.querySelector('#stage'), path, song)
+      const renderer = stage.renderer
+      const gl = renderer.getContext()
+      const pixel = new Uint8Array(4)
+      const sync = () => gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, pixel)
+      const info = gl.getExtension('WEBGL_debug_renderer_info')
+      const size = renderer.getDrawingBufferSize(new Vector2())
+      console.log('BENCH gpu', info ? gl.getParameter(info.UNMASKED_RENDERER_WEBGL) : 'unknown', '| css', innerWidth + 'x' + innerHeight, 'dpr', devicePixelRatio, 'ratio', renderer.getPixelRatio(), 'buffer', size.x + 'x' + size.y, '| antialias', gl.getContextAttributes().antialias)
+
+      renderer.info.autoReset = false
+      let objects = 0
+      stage.scene?.traverse(() => (objects += 1))
+      console.log('BENCH scene objects ' + objects)
+
+      function run(label, start = 30, frames = 300, quiet = false) {
+        for (let frame = 0; frame < 40; frame += 1) stage.render(start + frame / 60, 1 / 60)
+        sync()
+        renderer.info.reset()
+        let script = 0
+        const began = performance.now()
+        for (let frame = 0; frame < frames; frame += 1) {
+          const before = performance.now()
+          stage.render(start + 0.7 + frame / 60, 1 / 60)
+          script += performance.now() - before
+          sync()
+        }
+        const ms = (performance.now() - began) / frames
+        const calls = renderer.info.render.calls / frames
+        const triangles = renderer.info.render.triangles / frames
+        if (!quiet) console.log('BENCH ' + label.padEnd(34) + ms.toFixed(2).padStart(6) + ' ms/frame | script ' + (script / frames).toFixed(2).padStart(5) + ' | draw calls ' + calls.toFixed(0).padStart(4) + ' | triangles ' + Math.round(triangles / 1000) + 'k')
+        return ms
+      }
+
+      const marble = stage.marble
+      const light = marble?.light
+      const shell = marble?.group.children[0]
+      const bloom = stage.composer?.passes.find((pass) => pass.constructor.name.includes('Bloom') || 'strength' in pass)
+      const params = new URLSearchParams(location.search)
+
+      run('warmup')
+      const base = run('as shipped (t=30)')
+      run('as shipped (t=5.2, platforms)', 5.2)
+      run('as shipped (t=66, chorus)', 66)
+
+      if (light) {
+        const shipped = {
+          ratio: renderer.getPixelRatio(),
+          samples: stage.composer.renderTarget1.samples,
+          scale: renderer.transmissionResolutionScale,
+          far: light.shadow.camera.far,
+        }
+        const apply = ({ ratio, samples, scale, far }) => {
+          renderer.setPixelRatio(ratio)
+          stage.resize()
+          const buffer = renderer.getDrawingBufferSize(new Vector2())
+          stage.composer.reset(new WebGLRenderTarget(buffer.x, buffer.y, { type: HalfFloatType, samples }))
+          renderer.transmissionResolutionScale = scale
+          light.shadow.camera.far = far
+          light.shadow.camera.updateProjectionMatrix()
+        }
+        const variants = [
+          ['current settings', shipped],
+          ['previous settings', { ratio: Math.min(devicePixelRatio, 2), samples: 0, scale: 1, far: 18 }],
+          ['current + msaa 4', { ...shipped, samples: 4 }],
+        ]
+        const rounds = 6
+        const times = variants.map(() => [])
+        for (let round = 0; round < rounds; round += 1) {
+          variants.forEach(([, settings], index) => {
+            apply(settings)
+            times[index].push(run('', round % 2 ? 66 : 30, 120, true))
+          })
+        }
+        apply(shipped)
+        variants.forEach(([label], index) => {
+          const sorted = times[index].sort((left, right) => left - right)
+          const median = (sorted[rounds / 2 - 1] + sorted[rounds / 2]) / 2
+          console.log('BENCH compare ' + label.padEnd(20) + 'median ' + median.toFixed(2).padStart(6) + ' ms | min ' + sorted[0].toFixed(2).padStart(6) + ' | max ' + sorted[rounds - 1].toFixed(2).padStart(6))
+        })
+      }
+
+      if (params.has('breakdown')) {
+        const clock = (label, task, rounds = 300) => {
+          const began = performance.now()
+          for (let round = 0; round < rounds; round += 1) task(30 + round / 60)
+          console.log('BENCH   cpu ' + label.padEnd(26) + ((performance.now() - began) / rounds).toFixed(3) + ' ms')
+        }
+        clock('scene.updateMatrixWorld', () => stage.scene.updateMatrixWorld())
+        clock('keys.update', (time) => stage.keys.update(time, stage.cameraY, stage.position))
+        clock('platforms.update', (time) => stage.platforms.update(time, stage.cameraY))
+        clock('decor.update', (time) => stage.decor.update(time, stage.cameraY))
+        clock('lyrics.update', (time) => stage.lyrics.update(time, stage.cameraY))
+        if (light) {
+          light.castShadow = false
+          run('- without shadows')
+          light.castShadow = true
+          const mapSize = light.shadow.mapSize.x
+          const resizeShadow = (next) => {
+            light.shadow.mapSize.set(next, next)
+            light.shadow.map?.dispose()
+            light.shadow.map = null
+          }
+          resizeShadow(512)
+          run('- shadow map 512')
+          resizeShadow(mapSize)
+        }
+        if (shell) {
+          const transmission = shell.material.transmission
+          shell.material.transmission = 0
+          shell.material.needsUpdate = true
+          run('- without marble refraction')
+          shell.material.transmission = transmission
+          shell.material.needsUpdate = true
+          const scale = renderer.transmissionResolutionScale
+          renderer.transmissionResolutionScale = 1
+          run('- refraction pass at full res')
+          renderer.transmissionResolutionScale = scale
+        }
+        if (bloom) {
+          bloom.enabled = false
+          run('- without bloom')
+          bloom.enabled = true
+          bloom.setSize(innerWidth, innerHeight)
+          run('- bloom at css resolution')
+          stage.resize()
+        }
+        const ratio = renderer.getPixelRatio()
+        for (const next of [2, 1]) {
+          renderer.setPixelRatio(next)
+          stage.resize()
+          run('- pixel ratio ' + next)
+        }
+        renderer.setPixelRatio(ratio)
+        stage.resize()
+        run('as shipped again (drift check)')
+      }
+      for (let frame = 0; frame < 600; frame += 1) stage.render(30, 1 / 60)
+      renderer.info.reset()
+      for (let frame = 0; frame < 60; frame += 1) stage.render(30, 1 / 60)
+      console.log('BENCH paused, 60 frames: draw calls ' + renderer.info.render.calls)
+      console.log('BENCH done base ' + base.toFixed(2))
+    </script>
+  </body>
+</html>

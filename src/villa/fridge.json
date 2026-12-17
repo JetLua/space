@@ -1,0 +1,11 @@
+{
+  "hingeX": -5.504,
+  "hingeZ": -8.33,
+  "width": 0.908,
+  "openAngle": 96,
+  "seconds": 0.72,
+  "doors": [
+    { "node": "FridgeUpper", "label": "冷藏室", "center": 2.018, "height": 1.212 },
+    { "node": "FridgeLower", "label": "冷冻室", "center": 0.785, "height": 1.20 }
+  ]
+}

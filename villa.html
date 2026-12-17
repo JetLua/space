@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+    <meta name="theme-color" content="#1e342e" />
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23294838'/%3E%3Cpath stroke='%23f5f4ea' stroke-width='2' fill='none' d='M5 24V8h22v16M5 16h22M12 8v8m8-8v8m-4 0v8'/%3E%3C/svg%3E" />
+    <title>庭隙 · 别墅漫游</title>
+  </head>
+  <body>
+    <main id="tour" data-ready="false">
+      <div id="viewport" tabindex="0" role="region" aria-label="别墅三维漫游。拖动环视，W A S D 移动。"></div>
+      <header class="tour-header"><div><h1>庭隙<span>别墅漫游</span></h1></div><a class="download" href="./models/garden-villa.glb?v=fridge-1" download>下载模型 <b>GLB</b></a></header>
+      <p id="load" role="status">正在载入别墅…</p>
+      <div id="tour-controls" hidden>
+        <aside class="position"><i aria-hidden="true"></i><strong id="where">前庭</strong></aside>
+        <div class="walking" aria-label="方向控制">
+          <button data-move="forward" aria-label="前进">↑</button><button data-move="left" aria-label="向左平移">←</button><button data-move="back" aria-label="后退">↓</button><button data-move="right" aria-label="向右平移">→</button>
+        </div>
+        <div id="fridge-controls" role="group" aria-label="冰箱门" hidden>
+          <span id="fridge-message" role="status"></span>
+        </div>
+        <footer><div class="tour-bar"><nav id="places" aria-label="切换视点"></nav><button id="help" type="button" aria-controls="guide" aria-expanded="false" aria-label="漫游操作说明">?</button></div></footer>
+        <section id="guide" hidden><h2>如何漫游</h2><p>拖动画面环视，用 <kbd>W A S D</kbd> 或方向键行走。按住 Shift 可加快移动。</p><p>触屏可按住方向按钮移动，同时用另一根手指环视。右侧楼梯可通往二楼。</p><p>切换到「冰箱」，点上门或下门可分别开关冷藏室和冷冻室。</p></section>
+      </div>
+    </main>
+    <script type="module" src="/src/villa/main.ts"></script>
+  </body>
+</html>
